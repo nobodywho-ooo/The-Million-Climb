@@ -19,9 +19,7 @@ You can use the keyboard: `A`–`D` to choose an answer, `Enter` to lock it in o
 
 ## AI friends
 
-On first launch the intro screen asks you to download the models
-(about 2.03 GB in total), with a progress bar. It uses
-[background_downloader](https://pub.dev/packages/background_downloader).
+On first launch the intro screen asks you to download the models:
 
 | Model | Role | Size |
 | --- | --- | --- |
