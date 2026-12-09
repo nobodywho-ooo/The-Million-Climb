@@ -56,10 +56,12 @@ class GameController extends ChangeNotifier {
       if (!removed.contains(i)) i,
   };
 
-  void startGame() {
+  /// Starts a new game. [startLevel] (1-15) skips ahead; it is only offered
+  /// in debug builds, to test the later questions quickly.
+  void startGame({int startLevel = 1}) {
     _token++;
     _questions = bank.drawGame(_rng);
-    index = 0;
+    index = (startLevel - 1).clamp(0, prizes.length - 1);
     fiftyUsed = false;
     audienceUsed = false;
     outcome = null;

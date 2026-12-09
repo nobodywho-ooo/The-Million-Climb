@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../game/game_controller.dart';
@@ -576,11 +577,82 @@ class _IntroViewState extends State<_IntroView> {
                       child: const Text('Download AI friends'),
                     ),
                 ],
+                if (kDebugMode) ...[
+                  const SizedBox(height: 28),
+                  _DebugLevelPicker(
+                    onPick: (level) => game.startGame(startLevel: level),
+                  ),
+                ],
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Debug builds only: start the game directly at any question.
+class _DebugLevelPicker extends StatelessWidget {
+  const _DebugLevelPicker({required this.onPick});
+
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 520,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: StageColors.orange.withValues(alpha: 0.7),
+          style: BorderStyle.solid,
+        ),
+        color: Colors.black.withValues(alpha: 0.25),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'DEBUG · START AT QUESTION',
+            style: TextStyle(
+              color: StageColors.orange,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: [
+              for (var level = 1; level <= prizes.length; level++)
+                Tooltip(
+                  message: formatPrize(prizes[level - 1]),
+                  child: SizedBox(
+                    width: 40,
+                    height: 32,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        foregroundColor: safeLevels.contains(level)
+                            ? Colors.white
+                            : StageColors.ladderText,
+                        side: BorderSide(
+                          color: StageColors.silver.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      onPressed: () => onPick(level),
+                      child: Text('$level'),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

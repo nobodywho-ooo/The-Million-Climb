@@ -1,18 +1,21 @@
 # The Million Climb
 
-A TV-style general-knowledge quiz game in Flutter: 15 questions climbing a
-money ladder up to 1.000.000 $, with safe havens at levels 5 and 10, a 50:50
-and an Ask-the-Audience lifeline, and an **AI friend** each question, running
-fully on-device with [NobodyWho](https://pub.dev/packages/nobodywho).
+A general-knowledge quiz game inspired by Who Wants to Be a Millionaire. 
+15 questions climbing a money ladder up to 1.000.000 $, with safe havens at levels 5 and 10, a 50:50
+and an Ask-the-Audience lifeline, and an **AI friend** each question, running fully on-device with [NobodyWho](https://github.com/nobodywho-ooo/nobodywho).
+
+## Preview
+
+![The Million Climb Preview](./preview.png)
 
 ## Run
 
 ```bash
 flutter pub get
-flutter run -d macos
+flutter run -d macos # Replace macos by your platform
 ```
 
-Keyboard: `A`–`D` to choose an answer, `Enter` to lock it in or start a game.
+You can use the keyboard: `A`–`D` to choose an answer, `Enter` to lock it in or start a game.
 
 ## AI friends
 
@@ -39,11 +42,3 @@ The model list lives in `lib/services/model_store.dart`.
 Questions live in `assets/questions.json` (`d` = difficulty 1–3, `c` = index
 of the correct answer). Each game draws 5 easy, 5 medium and 5 hard questions
 and shuffles the answers.
-
-## Test the download and AI path
-
-Downloads Laya (449 MB) if missing, then asks every downloaded model a question:
-
-```bash
-flutter test integration_test -d macos
-```

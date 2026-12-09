@@ -128,6 +128,8 @@ class _EmblemPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
     final bounds = Offset.zero & size;
+    // 5px on screen, thicker when drawn large (e.g. the app icon).
+    final ringWidth = max(5.0, r * 0.035);
     // Draw through an offscreen layer so edges are anti-aliased the same way
     // on every screen (the in-game emblem already got one from its Opacity).
     canvas.saveLayer(bounds.inflate(2), Paint());
@@ -144,7 +146,7 @@ class _EmblemPainter extends CustomPainter {
     final ring = Path()
       ..fillType = PathFillType.evenOdd
       ..addOval(Rect.fromCircle(center: c, radius: r - 0.5))
-      ..addOval(Rect.fromCircle(center: c, radius: r - 5.5));
+      ..addOval(Rect.fromCircle(center: c, radius: r - 0.5 - ringWidth));
     canvas.drawPath(
       ring,
       Paint()
