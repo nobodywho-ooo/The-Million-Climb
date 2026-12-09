@@ -8,6 +8,10 @@ and an Ask-the-Audience lifeline, and an **AI friend** each question, running fu
 
 ![The Million Climb Preview](./preview.png)
 
+## Download and play
+
+You can find the latest build `.app` zipped in [releases](https://github.com/nobodywho-ooo/The-Million-Climb/releases). Just drag and drop the app in Applications on macOS. For other platforms, following run below.
+
 ## Run
 
 ```bash
