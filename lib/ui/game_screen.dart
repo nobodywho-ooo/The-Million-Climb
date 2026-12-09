@@ -14,6 +14,10 @@ import 'lifelines_bar.dart';
 import 'lozenge.dart';
 import 'stage.dart';
 
+/// Marks the on-screen game logo; the stage beams rotate around it. Only one
+/// screen (intro, play or game over) is shown at a time, so one key is enough.
+final _logoKey = GlobalKey();
+
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key, required this.game});
 
@@ -78,6 +82,7 @@ class _GameScreenState extends State<GameScreen> {
                     ? Drawer(width: 300, child: LadderPanel(game: game))
                     : null,
                 body: StageBackground(
+                  focusKey: _logoKey,
                   child: switch (game.phase) {
                     GamePhase.intro => _IntroView(game: game),
                     GamePhase.over => _GameOverView(game: game),
@@ -187,23 +192,13 @@ class _HelpArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final panels = <Widget>[
-      if (game.advice != null) AiFriendPanel(advice: game.advice!),
       if (game.audiencePoll != null) AudiencePanel(poll: game.audiencePoll!),
     ];
     if (panels.isEmpty) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Opacity(opacity: 0.9, child: GameEmblem(size: 150)),
-            if (game.turnModel != null) ...[
-              const SizedBox(height: 14),
-              Text(
-                'Your AI friend this question: ${game.turnModel!.displayName}',
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
-              ),
-            ],
-          ],
+        child: Opacity(
+          opacity: 0.9,
+          child: GameEmblem(key: _logoKey, size: 150),
         ),
       );
     }
@@ -503,7 +498,7 @@ class _IntroViewState extends State<_IntroView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GameEmblem(size: needsDownload ? 140 : 200),
+                GameEmblem(key: _logoKey, size: needsDownload ? 140 : 200),
                 const SizedBox(height: 20),
                 const Text(
                   'THE MILLION CLIMB',
@@ -673,7 +668,7 @@ class _GameOverView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const GameEmblem(size: 140),
+          GameEmblem(key: _logoKey, size: 140),
           const SizedBox(height: 24),
           Text(
             title,

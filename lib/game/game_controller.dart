@@ -80,8 +80,8 @@ class GameController extends ChangeNotifier {
         ? store.chatModels
         : store.downloaded;
     turnModel = pool.isEmpty ? null : pool[_rng.nextInt(pool.length)];
-    if (turnModel != null) ai.preload(turnModel!);
     notifyListeners();
+    _askAi();
   }
 
   void select(int i) {
@@ -134,6 +134,7 @@ class GameController extends ChangeNotifier {
 
   void backToIntro() {
     _token++;
+    _adviceSub?.cancel();
     phase = GamePhase.intro;
     notifyListeners();
   }
@@ -185,8 +186,8 @@ class GameController extends ChangeNotifier {
       advice!.phase != AiPhase.done &&
       advice!.phase != AiPhase.error;
 
-  /// Ask this turn's AI friend. Available once per question.
-  void askAi() {
+  /// Ask this turn's AI friend. Runs automatically at the start of each turn.
+  void _askAi() {
     final model = turnModel;
     if (model == null || advice != null || !canUseLifeline) return;
     final token = _token;

@@ -18,7 +18,7 @@ BoxDecoration _panelDecoration() => BoxDecoration(
   boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 16)],
 );
 
-/// Shows what this turn's AI friend is saying.
+/// Shows what this turn's AI friend is saying (plain, for the sidebar).
 class AiFriendPanel extends StatelessWidget {
   const AiFriendPanel({super.key, required this.advice});
 
@@ -35,10 +35,8 @@ class AiFriendPanel extends StatelessWidget {
       AiPhase.error => 'The line dropped',
     };
     final busy = advice.phase != AiPhase.done && advice.phase != AiPhase.error;
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 460),
-      padding: const EdgeInsets.all(16),
-      decoration: _panelDecoration(),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

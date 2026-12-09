@@ -5,10 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'lozenge.dart';
 
 /// Dark studio background with a central glow and light beams.
+///
+/// The beams rotate around the centre of [focusKey]'s widget (the game logo).
+/// While it is hidden they stay where it was last seen, or near the top
+/// centre if it has not been shown yet.
 class StageBackground extends StatefulWidget {
-  const StageBackground({super.key, required this.child});
+  const StageBackground({super.key, required this.child, this.focusKey});
 
   final Widget child;
+  final GlobalKey? focusKey;
 
   @override
   State<StageBackground> createState() => _StageBackgroundState();
@@ -25,6 +30,25 @@ class _StageBackgroundState extends State<StageBackground>
   void dispose() {
     _anim.dispose();
     super.dispose();
+  }
+
+  Offset? _lastOrigin;
+
+  /// Centre of the focus widget in this background's coordinates.
+  Offset? _origin() {
+    final self = context.findRenderObject();
+    final target = widget.focusKey?.currentContext?.findRenderObject();
+    if (self is RenderBox &&
+        target is RenderBox &&
+        self.hasSize &&
+        target.hasSize &&
+        target.attached) {
+      _lastOrigin = target.localToGlobal(
+        target.size.center(Offset.zero),
+        ancestor: self,
+      );
+    }
+    return _lastOrigin;
   }
 
   @override
@@ -44,8 +68,8 @@ class _StageBackgroundState extends State<StageBackground>
           RepaintBoundary(
             child: AnimatedBuilder(
               animation: _anim,
-              builder: (_, _) =>
-                  CustomPaint(painter: _BeamsPainter(_anim.value)),
+              builder: (context, _) =>
+                  CustomPaint(painter: _BeamsPainter(_anim.value, _origin())),
             ),
           ),
           widget.child,
@@ -56,13 +80,14 @@ class _StageBackgroundState extends State<StageBackground>
 }
 
 class _BeamsPainter extends CustomPainter {
-  _BeamsPainter(this.t);
+  _BeamsPainter(this.t, this.focus);
 
   final double t;
+  final Offset? focus;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final origin = Offset(size.width * 0.5, size.height * 0.32);
+    final origin = focus ?? Offset(size.width * 0.5, size.height * 0.32);
     final r = size.longestSide * 1.2;
     const beams = 14;
     for (var i = 0; i < beams; i++) {
@@ -104,7 +129,7 @@ class _BeamsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BeamsPainter old) => old.t != t;
+  bool shouldRepaint(_BeamsPainter old) => old.t != t || old.focus != focus;
 }
 
 /// Original game emblem: a gold ring with a stylised climbing staircase.

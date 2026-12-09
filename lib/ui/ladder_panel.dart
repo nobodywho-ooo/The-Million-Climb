@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/game_controller.dart';
 import '../game/prize_ladder.dart';
+import 'help_panels.dart';
 import 'lifelines_bar.dart';
 import 'lozenge.dart';
 
-/// Right-hand sidebar: lifelines on top, the money ladder below.
+/// Right-hand sidebar: lifelines on top, the AI friend's answer, then the
+/// money ladder (scrollable) below.
 class LadderPanel extends StatelessWidget {
   const LadderPanel({super.key, required this.game});
 
@@ -15,6 +17,7 @@ class LadderPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = game.phase == GamePhase.over ? -1 : game.level;
     final cleared = game.levelsCleared;
+    final advice = game.advice;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -30,39 +33,115 @@ class LadderPanel extends StatelessWidget {
         left: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-          child: Column(
-            children: [
-              LifelinesBar(game: game),
-              const SizedBox(height: 14),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final rowH = (box.maxHeight / prizes.length).clamp(
-                      18.0,
-                      40.0,
-                    );
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        for (var level = prizes.length; level >= 1; level--)
-                          SizedBox(
-                            height: rowH,
-                            child: _LadderRow(
-                              level: level,
-                              isCurrent: level == current,
-                              isCleared: level <= cleared,
-                              fontSize: (rowH * 0.5).clamp(12.0, 18.0),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+          child: LayoutBuilder(
+            builder: (context, box) => Column(
+              children: [
+                LifelinesBar(game: game),
+                if (advice != null) ...[
+                  const SizedBox(height: 16),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: box.maxHeight * 0.45,
+                    ),
+                    child: SingleChildScrollView(
+                      child: AiFriendPanel(advice: advice),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Expanded(
+                  child: _LadderList(current: current, cleared: cleared),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The prize levels, top prize first, scrolling to keep the current one in
+/// view.
+class _LadderList extends StatefulWidget {
+  const _LadderList({required this.current, required this.cleared});
+
+  final int current;
+  final int cleared;
+
+  @override
+  State<_LadderList> createState() => _LadderListState();
+}
+
+class _LadderListState extends State<_LadderList> {
+  static const _rowH = 34.0;
+  final _controller = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollToCurrent(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(_LadderList old) {
+    super.didUpdateWidget(old);
+    if (old.current != widget.current) _scrollToCurrent(animate: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _scrollToCurrent({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients || widget.current < 1) return;
+      final pos = _controller.position;
+      // Row offset from the top (levels are listed top prize first), centred.
+      final rowTop = (prizes.length - widget.current) * _rowH;
+      final target = (rowTop - (pos.viewportDimension - _rowH) / 2).clamp(
+        0.0,
+        pos.maxScrollExtent,
+      );
+      if (animate) {
+        _controller.animateTo(
+          target,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _controller.jumpTo(target);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Keep the ladder pinned to the bottom when it fits entirely.
+        final fits = box.maxHeight >= prizes.length * _rowH;
+        return ListView(
+          controller: _controller,
+          padding: EdgeInsets.only(
+            top: fits ? box.maxHeight - prizes.length * _rowH : 0,
+          ),
+          children: [
+            for (var level = prizes.length; level >= 1; level--)
+              SizedBox(
+                height: _rowH,
+                child: _LadderRow(
+                  level: level,
+                  isCurrent: level == widget.current,
+                  isCleared: level <= widget.cleared,
+                  fontSize: 16,
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -11,7 +11,6 @@ class LifelinesBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final live = game.canUseLifeline;
-    final model = game.turnModel;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -37,20 +36,39 @@ class LifelinesBar extends StatelessWidget {
           child: const Icon(Icons.groups, color: Colors.white, size: 26),
         ),
         _Lifeline(
-          tooltip: model == null
-              ? 'Download the AI models from the main menu to get an AI friend'
-              : 'Ask your AI friend: ${model.displayName}\n(a new friend every question)',
-          used: model == null || game.advice != null,
-          enabled: live && model != null,
-          onTap: game.askAi,
-          child: const Icon(
-            Icons.smart_toy_outlined,
-            color: Colors.white,
-            size: 26,
-          ),
+          tooltip: 'Quit to the main menu',
+          used: false,
+          enabled: true,
+          onTap: () => _confirmQuit(context),
+          child: const Icon(Icons.logout, color: Colors.white, size: 24),
         ),
       ],
     );
+  }
+
+  Future<void> _confirmQuit(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: StageColors.panelBottom,
+        title: const Text('Quit game?', style: TextStyle(color: Colors.white)),
+        content: const Text(
+          'You will go back to the main menu and leave with nothing.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep playing'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Quit'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) game.backToIntro();
   }
 }
 
