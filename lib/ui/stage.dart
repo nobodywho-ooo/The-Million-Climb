@@ -9,11 +9,19 @@ import 'lozenge.dart';
 /// The beams rotate around the centre of [focusKey]'s widget (the game logo).
 /// While it is hidden they stay where it was last seen, or near the top
 /// centre if it has not been shown yet.
+///
+/// When [animate] is false the beams freeze where they are.
 class StageBackground extends StatefulWidget {
-  const StageBackground({super.key, required this.child, this.focusKey});
+  const StageBackground({
+    super.key,
+    required this.child,
+    this.focusKey,
+    this.animate = true,
+  });
 
   final Widget child;
   final GlobalKey? focusKey;
+  final bool animate;
 
   @override
   State<StageBackground> createState() => _StageBackgroundState();
@@ -24,7 +32,24 @@ class _StageBackgroundState extends State<StageBackground>
   late final _anim = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 24),
-  )..repeat();
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.animate) _anim.repeat();
+  }
+
+  @override
+  void didUpdateWidget(StageBackground oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animate == oldWidget.animate) return;
+    if (widget.animate) {
+      _anim.repeat();
+    } else {
+      _anim.stop();
+    }
+  }
 
   @override
   void dispose() {

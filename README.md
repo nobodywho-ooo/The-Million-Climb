@@ -29,12 +29,12 @@ On first launch the intro screen asks you to download the models:
 | --- | --- | --- |
 | [Qwen3 0.6B](https://huggingface.co/NobodyWho/Qwen_Qwen3-0.6B-GGUF/) | chat: answers the question | 0.48 GB |
 | [LFM3 1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF) | chat: answers the question | 1.10 GB |
-| [Laya](https://huggingface.co/ggml-org/Laya-GGUF) | decision: turns the reply into a pick | 449 MB |
 
 Files are stored privately in the app's Application Support folder, under
 `models/`. Each question, one of the two chat models is picked at random as
-your AI friend. Its reply is constrained to `<letter>: <reason>`. Then Laya
-scores which option it chose, shown as probability bars. You can remove the
+your AI friend. Its reply is constrained (regex + greedy sampling) to a
+single letter among the options still on the board, so it always commits to
+its most likely answer. You can remove the
 models from the main menu, or skip them and play without AI friends.
 
 The model list lives in `lib/services/model_store.dart`.

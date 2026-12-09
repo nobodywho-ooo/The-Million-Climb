@@ -50,7 +50,7 @@ class GameController extends ChangeNotifier {
       phase == GamePhase.revealed && selected == question.correctIndex
       ? level
       : index;
-  bool get hasAi => store.chatModels.isNotEmpty;
+  bool get hasAi => store.downloaded.isNotEmpty;
   Set<int> get available => {
     for (var i = 0; i < 4; i++)
       if (!removed.contains(i)) i,
@@ -76,9 +76,7 @@ class GameController extends ChangeNotifier {
     _adviceSub?.cancel();
     advice = null;
     phase = GamePhase.question;
-    final pool = store.chatModels.isNotEmpty
-        ? store.chatModels
-        : store.downloaded;
+    final pool = store.downloaded;
     turnModel = pool.isEmpty ? null : pool[_rng.nextInt(pool.length)];
     notifyListeners();
     _askAi();

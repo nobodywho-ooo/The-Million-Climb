@@ -29,7 +29,6 @@ class AiFriendPanel extends StatelessWidget {
     final status = switch (advice.phase) {
       AiPhase.loading => 'Calling… (loading model)',
       AiPhase.thinking => 'Thinking…',
-      AiPhase.deciding => 'Laya is weighing the options…',
       AiPhase.done =>
         advice.pick == null ? 'Not sure…' : 'Goes for ${letters[advice.pick!]}',
       AiPhase.error => 'The line dropped',
@@ -102,76 +101,6 @@ class AiFriendPanel extends StatelessWidget {
               style: const TextStyle(color: Colors.white70, fontSize: 12),
             ),
           ],
-          if (advice.probabilities != null &&
-              advice.probabilities!.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            for (final e in advice.probabilities!.entries)
-              _ProbRow(
-                label: letters[e.key],
-                value: e.value,
-                highlight: e.key == advice.pick,
-              ),
-          ],
-          if (advice.refereeUsed && advice.phase == AiPhase.done)
-            const Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text(
-                'Pick scored by Laya',
-                style: TextStyle(color: Colors.white54, fontSize: 11),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProbRow extends StatelessWidget {
-  const _ProbRow({
-    required this.label,
-    required this.value,
-    required this.highlight,
-  });
-
-  final String label;
-  final double value;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 20,
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: StageColors.orange,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: value.clamp(0, 1),
-                minHeight: 8,
-                backgroundColor: Colors.white12,
-                color: highlight ? StageColors.gold : StageColors.silver,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 46,
-            child: Text(
-              '${(value * 100).round()}%',
-              textAlign: TextAlign.right,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
-            ),
-          ),
         ],
       ),
     );

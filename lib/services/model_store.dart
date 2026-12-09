@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 
-enum ModelKind { chat, laya }
-
 /// A model the game can download.
 class LocalModel {
   const LocalModel({
@@ -13,7 +11,6 @@ class LocalModel {
     required this.url,
     required this.filename,
     required this.sizeBytes,
-    required this.kind,
   });
 
   final String id;
@@ -21,7 +18,6 @@ class LocalModel {
   final String url;
   final String filename;
   final int sizeBytes;
-  final ModelKind kind;
 
   DownloadTask get task => DownloadTask(
     taskId: 'model-$id',
@@ -46,7 +42,6 @@ const modelCatalog = <LocalModel>[
         'Qwen_Qwen3-0.6B-Q4_K_M.gguf',
     filename: 'Qwen_Qwen3-0.6B-Q4_K_M.gguf',
     sizeBytes: 484220608,
-    kind: ModelKind.chat,
   ),
   LocalModel(
     id: 'lfm3-1.7b',
@@ -56,16 +51,6 @@ const modelCatalog = <LocalModel>[
         'LFM3-1.7B-Q4_K_M.gguf',
     filename: 'LFM3-1.7B-Q4_K_M.gguf',
     sizeBytes: 1099627808,
-    kind: ModelKind.chat,
-  ),
-  LocalModel(
-    id: 'laya',
-    displayName: 'Laya',
-    url:
-        'https://huggingface.co/ggml-org/Laya-GGUF/resolve/main/Laya-Q8_0.gguf',
-    filename: 'Laya-Q8_0.gguf',
-    sizeBytes: 449397728,
-    kind: ModelKind.laya,
   ),
 ];
 
@@ -100,10 +85,6 @@ class ModelStore extends ChangeNotifier {
   bool get allDownloaded => modelCatalog.every(isDownloaded);
 
   List<LocalModel> get downloaded => modelCatalog.where(isDownloaded).toList();
-  List<LocalModel> get chatModels =>
-      downloaded.where((m) => m.kind == ModelKind.chat).toList();
-  LocalModel? get layaModel =>
-      downloaded.where((m) => m.kind == ModelKind.laya).firstOrNull;
 
   /// Bytes downloaded so far in the current download run.
   int get receivedBytes =>
@@ -117,7 +98,25 @@ class ModelStore extends ChangeNotifier {
 
   Future<void> init() async {
     await FileDownloader().start(autoCleanDatabase: true);
+    await _pruneUnknownModels();
     await refresh();
+  }
+
+  /// Delete model files left over from models no longer in the catalog.
+  Future<void> _pruneUnknownModels() async {
+    try {
+      final dir = File(await modelCatalog.first.task.filePath()).parent;
+      if (!await dir.exists()) return;
+      final known = modelCatalog.map((m) => m.filename).toSet();
+      await for (final f in dir.list()) {
+        final name = f.uri.pathSegments.last;
+        if (f is File && name.endsWith('.gguf') && !known.contains(name)) {
+          await f.delete();
+        }
+      }
+    } catch (_) {
+      // Best effort: a leftover file only wastes disk space.
+    }
   }
 
   /// Re-check which model files are fully present on disk.

@@ -209,9 +209,7 @@ class _ModelRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final downloaded = store.isDownloaded(model);
     final active = store.current?.id == model.id;
-    final role = model.kind == ModelKind.laya
-        ? 'decision model: turns replies into a pick'
-        : 'chat model: answers the question';
+    const role = 'chat model: answers the question';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(

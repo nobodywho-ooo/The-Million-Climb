@@ -83,6 +83,7 @@ class _GameScreenState extends State<GameScreen> {
                     : null,
                 body: StageBackground(
                   focusKey: _logoKey,
+                  animate: game.phase != GamePhase.over,
                   child: switch (game.phase) {
                     GamePhase.intro => _IntroView(game: game),
                     GamePhase.over => _GameOverView(game: game),
