@@ -94,7 +94,7 @@ class _StageBackgroundState extends State<StageBackground>
             child: AnimatedBuilder(
               animation: _anim,
               builder: (context, _) =>
-                  CustomPaint(painter: _BeamsPainter(_anim.value, _origin())),
+                  CustomPaint(painter: _BeamsPainter(_anim.value, _origin)),
             ),
           ),
           widget.child,
@@ -108,11 +108,11 @@ class _BeamsPainter extends CustomPainter {
   _BeamsPainter(this.t, this.focus);
 
   final double t;
-  final Offset? focus;
+  final Offset? Function() focus;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final origin = focus ?? Offset(size.width * 0.5, size.height * 0.32);
+    final origin = focus() ?? Offset(size.width * 0.5, size.height * 0.32);
     final r = size.longestSide * 1.2;
     const beams = 14;
     for (var i = 0; i < beams; i++) {
@@ -154,7 +154,7 @@ class _BeamsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BeamsPainter old) => old.t != t || old.focus != focus;
+  bool shouldRepaint(_BeamsPainter old) => true;
 }
 
 /// Original game emblem: a gold ring with a stylised climbing staircase.
