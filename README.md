@@ -10,7 +10,7 @@ and an Ask-the-Audience lifeline, and an **AI friend** each question, running fu
 
 ## Download and play
 
-You can find the latest build `.app` zipped in [releases](https://github.com/nobodywho-ooo/The-Million-Climb/releases). Just drag and drop the app in Applications on macOS. For other platforms, follow the running steps below.
+You can find the latest build `.app` zipped in [releases](https://github.com/nobodywho-ooo/The-Million-Climb/releases), or just click [here](https://github.com/nobodywho-ooo/The-Million-Climb/releases/download/v1.0.2/The.Million.Climb.zip) to download the zip. Just drag and drop the app in Applications on macOS. For other platforms, follow the running steps below.
 
 ## Run
 
